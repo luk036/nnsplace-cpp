@@ -34,11 +34,16 @@ nnsplace-cpp/
 ## Build Commands
 
 ```bash
-xmake f -m debug            # configure (debug)
-xmake                       # build (must be warning-clean: /W4 /WX on Windows)
-xmake run test_nnsplace     # run the doctest suite
-xmake test                  # run via the registered test runner
+xmake f -m debug              # configure (debug); options: --tests, --standalone, --native
+xmake                         # build (must be warning-clean: /W4 /WX on Windows)
+xmake run test_nnsplace       # run the doctest suite
+xmake test -v                 # run via the registered test runner
+xmake f -m release -y         # release configure
+xmake install -o staging      # install headers + CMake package files
 ```
+
+All build options default to `--tests=y`, `--standalone=y`, `--native=n`;
+`--native=y` adds `-march=native` / `/arch:AVX2` for release builds.
 
 Run a single test case:
 

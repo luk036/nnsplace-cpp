@@ -37,10 +37,28 @@ path exactly like `netoptim-cpp`.
 xmake f -m debug     # or xmake f -m release
 xmake
 xmake run test_nnsplace
+xmake test -v        # run via the registered test runner
 ```
 
 The build is warning-clean (MSVC `/W4 /WX` on Windows); tests are doctest cases
 ported from the Python suite.
+
+### Build with xmake
+
+The `xmake.lua` options mirror the CMake switches:
+
+```bash
+xmake f -m release -y                  # configure
+xmake -y                              # build library, tests, standalone, figures
+xmake test -v                         # run the doctest suite
+
+# optional
+xmake f -m release -y --standalone=n # skip the standalone + figures binaries
+xmake install -o staging              # install headers + CMake package files
+```
+
+`--native=y` enables `-march=native` / `/arch:AVX2` for release builds; it is off
+by default so that artifacts stay portable.
 
 ## Related projects
 
