@@ -45,21 +45,16 @@ namespace {
         return (py == 0 || py == gy + 1) && px != 0 && px != gx + 1;
     }
 
-    void count_horizontal_run(std::vector<std::vector<std::int64_t>>& h, int row, int x1, int x2) {
-        const auto c1 = static_cast<std::size_t>(std::min(x1, x2));
-        const auto c2 = static_cast<std::size_t>(std::max(x1, x2));
-        auto& line = h[static_cast<std::size_t>(row)];
-        for (auto c = c1; c < c2; ++c) {
-            ++line[c];
-        }
-    }
-
-    void count_vertical_run(std::vector<std::vector<std::int64_t>>& v, int col, int y1, int y2) {
-        const auto r1 = static_cast<std::size_t>(std::min(y1, y2));
-        const auto r2 = static_cast<std::size_t>(std::max(y1, y2));
-        auto& line = v[static_cast<std::size_t>(col)];
-        for (auto r = r1; r < r2; ++r) {
-            ++line[r];
+    /// Increment maps[line_index][first..last) for one axis-aligned run.
+    /// The same body serves the x (horizontal) and y (vertical) directions;
+    /// callers only choose the map and the transposed index/range.
+    void count_run(std::vector<std::vector<std::int64_t>>& maps, int line_index, int start,
+                   int end) {
+        const auto first = static_cast<std::size_t>(std::min(start, end));
+        const auto last = static_cast<std::size_t>(std::max(start, end));
+        auto& line = maps[static_cast<std::size_t>(line_index)];
+        for (auto index = first; index < last; ++index) {
+            ++line[index];
         }
     }
 
@@ -78,23 +73,23 @@ namespace {
                 const auto x2 = child->pt.xcoord();
                 const auto y2 = child->pt.ycoord();
                 if (x1 == x2) {
-                    count_vertical_run(v, x1, y1, y2);
+                    count_run(v, x1, y1, y2);
                     if (keep_runs)
                         vsegs.push_back(RouteRun{.x1 = x1, .y1 = y1, .x2 = x2, .y2 = y2});
                 } else if (y1 == y2) {
-                    count_horizontal_run(h, y1, x1, x2);
+                    count_run(h, y1, x1, x2);
                     if (keep_runs)
                         hsegs.push_back(RouteRun{.x1 = x1, .y1 = y1, .x2 = x2, .y2 = y2});
                 } else if (vertical_first) {
-                    count_vertical_run(v, x1, y1, y2);
-                    count_horizontal_run(h, y2, x1, x2);
+                    count_run(v, x1, y1, y2);
+                    count_run(h, y2, x1, x2);
                     if (keep_runs) {
                         vsegs.push_back(RouteRun{.x1 = x1, .y1 = y1, .x2 = x1, .y2 = y2});
                         hsegs.push_back(RouteRun{.x1 = x1, .y1 = y2, .x2 = x2, .y2 = y2});
                     }
                 } else {
-                    count_horizontal_run(h, y1, x1, x2);
-                    count_vertical_run(v, x2, y1, y2);
+                    count_run(h, y1, x1, x2);
+                    count_run(v, x2, y1, y2);
                     if (keep_runs) {
                         hsegs.push_back(RouteRun{.x1 = x1, .y1 = y1, .x2 = x2, .y2 = y1});
                         vsegs.push_back(RouteRun{.x1 = x2, .y1 = y1, .x2 = x2, .y2 = y2});

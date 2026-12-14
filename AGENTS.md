@@ -69,6 +69,15 @@ Follow the sibling projects (netoptim-cpp, digraphx-cpp):
 - No raw `new`/`delete`; no macros where functions work; write code that
   compiles warning-clean with MSVC `/W4 /WX /wd4702`.
 
+### Direction/Axis Template Convention
+
+Rectilinear operations are written **once** for both directions. Placement
+passes take an `axis` parameter (`0` = x, `1` = y), and `optimize` runs axis
+`0` before axis `1`; do not add `*_x` / `*_y` duplicates. Where a loop counts
+runs on both maps, use one `count_run(maps, line_index, start, end)` body
+rather than separate horizontal/vertical copies. Genuine x-only constraints
+(e.g. `reserved_col` on axis `0`) may branch on `axis` locally.
+
 ## Testing
 
 - doctest; `test/source/main.cpp` has `DOCTEST_CONFIG_IMPLEMENT_WITH_MAIN`.
