@@ -76,7 +76,9 @@ passes take an `axis` parameter (`0` = x, `1` = y), and `optimize` runs axis
 `0` before axis `1`; do not add `*_x` / `*_y` duplicates. Where a loop counts
 runs on both maps, use one `count_run(maps, line_index, start, end)` body
 rather than separate horizontal/vertical copies. Genuine x-only constraints
-(e.g. `reserved_col` on axis `0`) may branch on `axis` locally.
+(e.g. `reserved_col` on axis `0`) may branch on `axis` locally. Do not force a
+template when the shared body would be one or two lines; duplicating a trivial
+expression is simpler.
 
 ## Testing
 

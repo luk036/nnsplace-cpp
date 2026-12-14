@@ -187,10 +187,8 @@ class NnsPlacer {
         for (node_t u = 0; u < ugraph.adj.size(); ++u) {
             for (const auto v : ugraph.adj[u]) {
                 if (u > v) continue;
-                auto gruv = Coord{0};
-                for (int axis = 0; axis < 2; ++axis) {
-                    gruv += this->cost(std::abs(place[axis][v] - place[axis][u]), axis);
-                }
+                const auto gruv = this->cost(std::abs(place[0][v] - place[0][u]), 0)
+                                  + this->cost(std::abs(place[1][v] - place[1][u]), 1);
                 if (worst_wire < gruv) worst_wire = gruv;
             }
         }
@@ -201,10 +199,8 @@ class NnsPlacer {
     auto calc_worst_wirelength_v(const node_t v, const Placement& place) const -> Coord {
         auto worst_wire = Coord{0};
         for (const auto w : ugraph.adj[v]) {
-            auto gruv = Coord{0};
-            for (int axis = 0; axis < 2; ++axis) {
-                gruv += this->cost(std::abs(place[axis][v] - place[axis][w]), axis);
-            }
+            const auto gruv = this->cost(std::abs(place[0][v] - place[0][w]), 0)
+                              + this->cost(std::abs(place[1][v] - place[1][w]), 1);
             if (worst_wire < gruv) worst_wire = gruv;
         }
         return worst_wire;
@@ -226,11 +222,8 @@ class NnsPlacer {
 
     /** \brief Sum of both axis hull lengths (half-perimeter wire length). */
     auto calc_total_HPWL(const Placement& place) const -> Coord {
-        auto total = Coord{0};
-        for (int axis = 0; axis < 2; ++axis) {
-            total += this->calc_total_hull_length(place[axis], axis);
-        }
-        return total;
+        return this->calc_total_hull_length(place[0], 0)
+               + this->calc_total_hull_length(place[1], 1);
     }
 
     /** \brief Snake-fill an initial random legal placement over the grid. */
